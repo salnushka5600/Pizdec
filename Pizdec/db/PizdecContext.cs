@@ -46,13 +46,19 @@ public partial class PizdecContext : DbContext
 
             entity.ToTable("Application");
 
+            entity.HasIndex(e => e.ApplicationTypeId, "FK_Application_ApplicationType_Id");
+
+            entity.HasIndex(e => e.DepartamentId, "FK_Application_Departament_Id");
+
+            entity.HasIndex(e => e.EmploeeId, "FK_Application_Emploee_Id");
+
+            entity.HasIndex(e => e.StatusId, "FK_Application_Status_Id");
+
             entity.Property(e => e.Id).HasColumnType("int(11)");
             entity.Property(e => e.ApplicantEmail)
                 .HasMaxLength(255)
                 .HasColumnName("Applicant_email");
-            entity.Property(e => e.ApplicationType)
-                .HasMaxLength(255)
-                .HasColumnName("Application_type");
+            entity.Property(e => e.ApplicationTypeId).HasColumnType("int(11)");
             entity.Property(e => e.CreatedAt)
                 .HasColumnType("datetime")
                 .HasColumnName("Created_at");
@@ -67,9 +73,30 @@ public partial class PizdecContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("Rejection_reason");
             entity.Property(e => e.StartDate).HasColumnName("Start_date");
+            entity.Property(e => e.StatusId).HasColumnType("int(11)");
             entity.Property(e => e.UpdatedAt)
                 .HasColumnType("datetime")
                 .HasColumnName("Updated_at");
+
+            entity.HasOne(d => d.ApplicationType).WithMany(p => p.Applications)
+                .HasForeignKey(d => d.ApplicationTypeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Application_ApplicationType_Id");
+
+            entity.HasOne(d => d.Departament).WithMany(p => p.Applications)
+                .HasForeignKey(d => d.DepartamentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Application_Departament_Id");
+
+            entity.HasOne(d => d.Emploee).WithMany(p => p.Applications)
+                .HasForeignKey(d => d.EmploeeId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Application_Emploee_Id");
+
+            entity.HasOne(d => d.Status).WithMany(p => p.Applications)
+                .HasForeignKey(d => d.StatusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Application_Status_Id");
         });
 
         modelBuilder.Entity<ApplicationType>(entity =>
@@ -99,6 +126,8 @@ public partial class PizdecContext : DbContext
 
             entity.ToTable("Emploee");
 
+            entity.HasIndex(e => e.DepartamentId, "FK_Emploee_Departament_Id");
+
             entity.Property(e => e.Id).HasColumnType("int(11)");
             entity.Property(e => e.DepartamentId)
                 .HasColumnType("int(11)")
@@ -106,6 +135,11 @@ public partial class PizdecContext : DbContext
             entity.Property(e => e.FullName)
                 .HasMaxLength(255)
                 .HasColumnName("Full_name");
+
+            entity.HasOne(d => d.Departament).WithMany(p => p.Emploees)
+                .HasForeignKey(d => d.DepartamentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Emploee_Departament_Id");
         });
 
         modelBuilder.Entity<GroupApplicationContact>(entity =>
@@ -113,6 +147,8 @@ public partial class PizdecContext : DbContext
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
             entity.ToTable("GroupApplicationContact");
+
+            entity.HasIndex(e => e.ApplicationId, "FK_GroupApplicationContact_Application_Id");
 
             entity.Property(e => e.Id).HasColumnType("int(11)");
             entity.Property(e => e.ApplicationId)
@@ -128,6 +164,11 @@ public partial class PizdecContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("Contact_phone");
             entity.Property(e => e.Organization).HasMaxLength(255);
+
+            entity.HasOne(d => d.Application).WithMany(p => p.GroupApplicationContacts)
+                .HasForeignKey(d => d.ApplicationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_GroupApplicationContact_Application_Id");
         });
 
         modelBuilder.Entity<PersonalVisitor>(entity =>
@@ -135,6 +176,8 @@ public partial class PizdecContext : DbContext
             entity.HasKey(e => e.Id).HasName("PRIMARY");
 
             entity.ToTable("PersonalVisitor");
+
+            entity.HasIndex(e => e.ApplicationId, "FK_PersonalVisitor_Application_Id");
 
             entity.Property(e => e.Id).HasColumnType("int(11)");
             entity.Property(e => e.ApplicationId)
@@ -156,6 +199,11 @@ public partial class PizdecContext : DbContext
                 .HasMaxLength(255)
                 .HasColumnName("Passport_series");
             entity.Property(e => e.Phone).HasMaxLength(255);
+
+            entity.HasOne(d => d.Application).WithMany(p => p.PersonalVisitors)
+                .HasForeignKey(d => d.ApplicationId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PersonalVisitor_Application_Id");
         });
 
         modelBuilder.Entity<Status>(entity =>

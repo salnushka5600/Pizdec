@@ -6,6 +6,6 @@
 
         public string FullName { get; set; } = null!;
 
-        public int DepartmentId { get; set; }
+        public int DepartamentId { get; set; }
     }
 }
